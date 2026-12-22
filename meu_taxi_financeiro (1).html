@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c2b">
+<title>Meu Táxi Financeiro</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17231c;background:#f3f6f3}
+*{box-sizing:border-box}body{margin:0;padding:16px 12px 36px}.app{max-width:560px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
+.sub{color:#68766d;font-size:13px}.card{background:white;border:1px solid #e1e9e2;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #173b2510}
+.hero{background:#123c2b;color:white;border:0}.hero .sub{color:#d0e2d6}.profit{font-size:34px;font-weight:800;margin:5px 0 12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:9px 0}.muted{color:#68766d}.hero .muted{color:#d0e2d6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f4f7f4;padding:12px;border-radius:12px}.stat b{display:block;font-size:19px;margin-top:4px}
+input,select,button{font:inherit;width:100%;border-radius:11px;padding:12px;border:1px solid #d6e0d8;background:white;color:#17231c}
+label{font-size:13px;font-weight:650;display:block;margin:10px 0 5px}
+button{border:0;background:#176b43;color:white;font-weight:700;cursor:pointer;margin-top:10px}
+button.secondary{background:#edf3ee;color:#1b4931;border:1px solid #dce7de}
+button.danger{background:#fff0ee;color:#a12b21;border:1px solid #f0d1cd}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{margin:0;padding:10px 4px;background:#edf3ee;color:#244633}.tabs button.active{background:#176b43;color:white}
+.progress{height:10px;background:#dfe9e1;border-radius:99px;overflow:hidden}.bar{height:100%;background:#36a66b;width:0}
+.entry{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #edf1ed;font-size:14px}.entry:last-child{border:0}
+.entry small{display:block;color:#758078}.entry button{width:auto;margin:0;padding:5px 9px;font-size:12px}
+.hidden{display:none}.positive{color:#147545}.negative{color:#b83227}.tiny{font-size:12px;color:#748078}
+details summary{font-weight:700;cursor:pointer}.date{font-weight:700}
+</style></head>
+<body><main class="app">
+<header><div><h1>🚕 Meu Táxi Financeiro</h1><div class="sub">Seu controle diário, sem complicação</div></div><div>📊</div></header>
+<section class="card">
+ <label for="day">Dia de trabalho</label><input id="day" type="date">
+ <div class="tiny" style="margin-top:6px">Os lançamentos são salvos automaticamente neste aparelho.</div>
+</section>
+<section class="card hero">
+ <div class="sub">LUCRO LÍQUIDO DO DIA</div><div class="profit" id="net">R$ 0,00</div>
+ <div class="row"><span class="muted">Faturamento</span><b id="gross">R$ 0,00</b></div>
+ <div class="row"><span class="muted">Custos e despesas</span><b id="costs">R$ 45,00</b></div>
+</section>
+<section class="card">
+ <h2>🎯 Meta de faturamento</h2><div class="row"><span class="sub" id="goalLabel">Meta: R$ 500,00</span><b id="progressLabel">0%</b></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="row"><div><div class="sub">Falta faturar</div><b class="positive" id="remaining">R$ 500,00</b></div><div style="text-align:right"><div class="sub">Quilômetros</div><b id="kmTotal">0 km</b></div></div>
+</section>
+<section class="card">
+ <h2>➕ Adicionar corrida</h2>
+ <div class="tabs" id="sources"><button class="active" data-v="Uber">Uber</button><button data-v="99">99</button><button data-v="Particular">Particular</button></div>
+ <label for="rideValue">Valor recebido (R$)</label><input id="rideValue" type="number" min="0" step="0.01" placeholder="Ex.: 28,50" inputmode="decimal">
+ <button id="addRide">Adicionar corrida</button>
+ <div id="rides" style="margin-top:10px"></div>
+</section>
+<section class="card">
+ <h2>🧾 Adicionar despesa</h2>
+ <label for="expenseType">Tipo</label><select id="expenseType"><option>Combustível</option><option>Lanche</option><option>Pedágio/estacionamento</option><option>Manutenção</option><option>Outras</option></select>
+ <label for="expenseValue">Valor (R$)</label><input id="expenseValue" type="number" min="0" step="0.01" placeholder="Ex.: 50,00" inputmode="decimal">
+ <button id="addExpense" class="secondary">Adicionar despesa</button>
+ <div id="expenses" style="margin-top:10px"></div>
+</section>
+<section class="card">
+ <h2>🚗 Quilometragem</h2>
+ <label for="kmValue">Quilômetros rodados neste lançamento</label><input id="kmValue" type="number" min="0" step="0.1" placeholder="Ex.: 35" inputmode="decimal">
+ <button id="addKm" class="secondary">Registrar km</button>
+ <div class="row"><span class="sub">Depreciação acumulada (<span id="depRateLabel">R$ 0,20/km</span>)</span><b id="depreciation">R$ 0,00</b></div>
+</section>
+<section class="card">
+ <h2>📅 Resumo e histórico</h2>
+ <div class="tabs"><button class="active" data-period="day">Dia</button><button data-period="week">Semana</button><button data-period="month">Mês</button></div>
+ <div id="periodSummary" style="margin-top:12px"></div>
+ <div id="history" style="margin-top:12px"></div>
+ <button id="closeDay" class="secondary">Encerrar dia</button><div id="dayStatus" class="tiny" style="margin-top:7px"></div>
+</section>
+<section class="card">
+ <details><summary>⚙️ Configurações</summary>
+ <label for="goalInput">Meta diária de faturamento (R$)</label><input id="goalInput" type="number" min="0" step="1">
+ <label for="fixedInput">Custo fixo diário (R$)</label><input id="fixedInput" type="number" min="0" step="0.01">
+ <label for="depInput">Depreciação por km (R$)</label><input id="depInput" type="number" min="0" step="0.01">
+ <button id="saveSettings">Salvar configurações</button>
+ <p class="tiny">Padrão inicial: meta R$ 500, custo fixo R$ 45 e depreciação R$ 0,20 por km.</p>
+ </details>
+</section>
+<section class="card">
+ <button class="danger" id="export">Exportar meus dados (backup CSV)</button>
+ <p class="tiny">Guarde o arquivo de backup em outro lugar. Se limpar os dados do navegador ou trocar de celular, importe/consulte o backup para não perder o histórico.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const defaults={goal:500,fixed:45,dep:0.20};
+let settings={...defaults,...JSON.parse(localStorage.getItem('taxi_settings')||'{}')};
+let db=JSON.parse(localStorage.getItem('taxi_days')||'{}');
+let selected='Uber',period='day';
+$('day').value=today();
+function blank(){return {rides:[],expenses:[],km:0,closed:false}}
+function current(){let d=$('day').value||today();if(!db[d])db[d]=blank();return db[d]}
+function save(){localStorage.setItem('taxi_days',JSON.stringify(db));localStorage.setItem('taxi_settings',JSON.stringify(settings))}
+function sum(a){return a.reduce((s,x)=>s+Number(x.value||0),0)}
+function render(){
+ let d=current(),gross=sum(d.rides),expense=sum(d.expenses),dep=d.km*settings.dep,cost=settings.fixed+expense+dep,net=gross-cost,remaining=Math.max(0,settings.goal-gross),pct=settings.goal>0?Math.min(100,gross/settings.goal*100):0;
+ $('net').textContent=fmt(net);$('net').className='profit '+(net>=0?'':'negative');$('gross').textContent=fmt(gross);$('costs').textContent=fmt(cost);
+ $('goalLabel').textContent='Meta: '+fmt(settings.goal);$('progressLabel').textContent=Math.round(pct)+'%';$('bar').style.width=pct+'%';$('remaining').textContent=fmt(remaining);$('kmTotal').textContent=d.km+' km';$('depreciation').textContent=fmt(dep);$('depRateLabel').textContent=fmt(settings.dep)+'/km';
+ $('closeDay').textContent=d.closed?'Reabrir dia para edição':'Encerrar dia';$('dayStatus').textContent=d.closed?'Dia encerrado. Os lançamentos estão protegidos contra alterações.':'Dia aberto para novos lançamentos.';
+ $('rides').innerHTML=d.rides.length?d.rides.map((x,i)=>`<div class="entry"><div>${x.source}<small>${x.time||''}</small></div><b>${fmt(x.value)}</b><button class="danger" onclick="removeItem('rides',${i})">Excluir</button></div>`).join(''):'<div class="tiny">Nenhuma corrida lançada neste dia.</div>';
+ $('expenses').innerHTML=d.expenses.length?d.expenses.map((x,i)=>`<div class="entry"><div>${x.type}<small>${x.time||''}</small></div><b>${fmt(x.value)}</b><button class="danger" onclick="removeItem('expenses',${i})">Excluir</button></div>`).join(''):'<div class="tiny">Nenhuma despesa lançada neste dia.</div>';
+ $('goalInput').value=settings.goal;$('fixedInput').value=settings.fixed;$('depInput').value=settings.dep;
+ renderPeriod();
+}
+window.removeItem=(kind,i)=>{if(current().closed)return alert('Este dia está encerrado. Reabra o dia para editar.');current()[kind].splice(i,1);save();render()};
+function add(kind,value,extra){let d=current();if(d.closed)return alert('Dia encerrado. Reabra para lançar.');if(!(value>0))return;d[kind].push({value:Number(value),time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),...extra});save();render()}
+$('sources').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;selected=b.dataset.v;[...$('sources').children].forEach(x=>x.classList.toggle('active',x===b))});
+$('addRide').onclick=()=>{let v=Number($('rideValue').value);if(v>0){add('rides',v,{source:selected});$('rideValue').value=''}};
+$('addExpense').onclick=()=>{let v=Number($('expenseValue').value);if(v>0){add('expenses',v,{type:$('expenseType').value});$('expenseValue').value=''}};
+$('addKm').onclick=()=>{let v=Number($('kmValue').value),d=current();if(d.closed)return alert('Dia encerrado. Reabra para lançar.');if(v>0){d.km=+(d.km+v).toFixed(1);$('kmValue').value='';save();render()}};
+$('day').onchange=render;
+$('closeDay').onclick=()=>{let d=current();if(d.closed){if(!confirm('Reabrir este dia para edição?'))return;d.closed=false}else{if(!confirm('Encerrar o dia? Confira os lançamentos antes de confirmar.'))return;d.closed=true}save();render()};
+$('saveSettings').onclick=()=>{settings={goal:Math.max(0,Number($('goalInput').value)||0),fixed:Math.max(0,Number($('fixedInput').value)||0),dep:Math.max(0,Number($('depInput').value)||0)};save();render();alert('Configurações salvas!')};
+document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderPeriod()});
+function metrics(day){let d=db[day];if(!d)return {gross:0,cost:0,net:0};let g=sum(d.rides),c=settings.fixed+sum(d.expenses)+d.km*settings.dep;return {gross:g,cost:c,net:g-c}}
+function renderPeriod(){
+ let date=$('day').value||today(),dt=new Date(date+'T12:00:00'),keys=Object.keys(db).sort();
+ let chosen=keys.filter(k=>{let x=new Date(k+'T12:00:00');if(period==='day')return k===date;if(period==='month')return k.slice(0,7)===date.slice(0,7);let start=new Date(dt);start.setDate(dt.getDate()-((dt.getDay()+6)%7));let end=new Date(start);end.setDate(start.getDate()+6);return x>=start&&x<=end});
+ let vals=chosen.map(metrics),g=vals.reduce((s,x)=>s+x.gross,0),c=vals.reduce((s,x)=>s+x.cost,0),n=g-c;
+ $('periodSummary').innerHTML=`<div class="grid"><div class="stat"><span class="sub">Faturamento</span><b>${fmt(g)}</b></div><div class="stat"><span class="sub">Custos</span><b>${fmt(c)}</b></div><div class="stat"><span class="sub">Lucro líquido</span><b class="${n>=0?'positive':'negative'}">${fmt(n)}</b></div><div class="stat"><span class="sub">Dias com registro</span><b>${chosen.length}</b></div></div>`;
+ $('history').innerHTML=chosen.length?'<h2 style="margin-top:16px">Dias registrados</h2>'+chosen.reverse().map(k=>{let m=metrics(k);return `<div class="entry"><div>${new Date(k+'T12:00:00').toLocaleDateString('pt-BR')}<small>Faturamento ${fmt(m.gross)}</small></div><b class="${m.net>=0?'positive':'negative'}">${fmt(m.net)}</b><button class="secondary" onclick="openDay('${k}')">Abrir</button></div>`}).join(''):'<div class="tiny" style="margin-top:12px">Ainda não há dias registrados neste período.</div>';
+}
+window.openDay=k=>{$('day').value=k;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('export').onclick=()=>{let rows=[['Data','Plataforma','Tipo','Valor','KM','Dia encerrado']];Object.keys(db).sort().forEach(k=>{let d=db[k];d.rides.forEach(x=>rows.push([k,x.source,'Corrida',x.value,'',d.closed?'Sim':'Não']));d.expenses.forEach(x=>rows.push([k,'',x.type,-x.value,'',d.closed?'Sim':'Não']));rows.push([k,'','Quilometragem','',d.km,d.closed?'Sim':'Não'])});let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-taxi-financeiro-backup.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
